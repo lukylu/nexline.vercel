@@ -59,17 +59,18 @@ ui.initCounterAnim();
 (window as any).fastAdd = cart.fastAdd;
 (window as any).updateCart = cart.updateCart;
 (window as any).doWish = wishes.doWish;
-(window as any).openCheckout = checkout.openCheckout;
+(window as any).processDirectCheckout = checkout.processDirectCheckout;
+(window as any).openCheckoutModal = checkout.openCheckoutModal;
 (window as any).closeCheckout = checkout.closeCheckout;
 (window as any).renderChkStep = checkout.renderChkStep;
-(window as any).chkAdvance = checkout.chkAdvance;
-(window as any).showReceipt = checkout.showReceipt;
+(window as any).checkPaymentSuccess = checkout.checkPaymentSuccess;
 (window as any).renderProducts = productsModule.renderProducts;
+(window as any).reloadWebProducts = productsModule.reloadWebProducts;
 (window as any).filterP = productsModule.filterP;
 (window as any).filterModal = productsModule.filterModal;
 (window as any).toggleWish = productsModule.toggleWish;
 (window as any).toggleMenu = ui.toggleMenu;
-(window as any).openAdminLogin = () => popups.openNlPopup(); // Placeholder or specific logic
+
 
 
 
@@ -94,6 +95,9 @@ Object.defineProperty(window, 'cart_', {
 // Initialize Auth UI
 auth.checkAuth();
 productsModule.renderProducts();
+
+// Handle Stripe Checkout redirect (success/cancel)
+checkout.checkPaymentSuccess();
 
 console.log('Nexline Modernized Entry Point Initialized');
 

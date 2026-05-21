@@ -35,6 +35,7 @@
       <button class="admin-tab active" id="tab-dashboard" onclick="switchAdminTab('dashboard')">Dashboard</button>
       <button class="admin-tab" id="tab-products" onclick="switchAdminTab('products')">Productos</button>
       <button class="admin-tab" id="tab-orders" onclick="switchAdminTab('orders')">Pedidos</button>
+      <button class="admin-tab" id="tab-users" onclick="switchAdminTab('users')">Usuarios</button>
     </div>
 
     <!-- Dashboard Content -->
@@ -85,12 +86,19 @@
         <div class="admin-form-group">
           <label>Categoría</label>
           <select id="productCategory">
-            <option value="best_sellers">Best Sellers</option>
             <option value="hoodies">Hoodies</option>
             <option value="tees">Tees</option>
-            <option value="pants">Pants</option>
-            <option value="footwear">Footwear</option>
-            <option value="accesorios">Accesorios</option>
+            <option value="sneakers">Zapatillas</option>
+            <option value="jackets">Cazadoras</option>
+          </select>
+        </div>
+        <div class="admin-form-group">
+          <label>Sección destacada</label>
+          <select id="productSection">
+            <option value="all">Catálogo General (Todos)</option>
+            <option value="new">New Arrivals</option>
+            <option value="best">Best Sellers</option>
+            <option value="both">New Arrivals & Best Sellers</option>
           </select>
         </div>
         <div class="admin-form-group">
@@ -98,8 +106,12 @@
           <input type="number" id="productStock" value="0">
         </div>
         <div class="admin-form-group admin-form-full">
-          <label>Imágenes (URLs separadas por coma)</label>
+          <label>Imágenes actuales (URLs separadas por coma)</label>
           <input type="text" id="productImages">
+        </div>
+        <div class="admin-form-group admin-form-full">
+          <label>Subir nuevas imágenes</label>
+          <input type="file" id="productImagesFile" accept="image/*" multiple>
         </div>
         <div class="admin-form-actions">
           <button type="submit" class="admin-btn-save">GUARDAR</button>
@@ -111,6 +123,43 @@
     <!-- Orders Content -->
     <div class="admin-content" id="content-orders">
       <div id="adminOrdersList"></div>
+    </div>
+
+    <!-- Users Content -->
+    <div class="admin-content" id="content-users">
+      <button class="admin-btn-add" onclick="showAddUserForm()">+ NUEVO USUARIO</button>
+      <div id="adminUsersList"></div>
+    </div>
+
+    <!-- User Form -->
+    <div class="admin-content" id="content-user-form">
+      <h3 class="admin-panel-title" id="userFormTitle" style="margin-bottom:1.5rem;font-size:1.5rem;">NUEVO USUARIO</h3>
+      <form class="admin-form" onsubmit="saveUser(event)">
+        <input type="hidden" id="adminUserId">
+        <div class="admin-form-group">
+          <label>Nombre</label>
+          <input type="text" id="adminUserName" required>
+        </div>
+        <div class="admin-form-group">
+          <label>Email</label>
+          <input type="email" id="adminUserEmail" required>
+        </div>
+        <div class="admin-form-group">
+          <label>Rol</label>
+          <select id="adminUserRole">
+            <option value="user">Usuario</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </div>
+        <div class="admin-form-group">
+          <label>Contraseña (dejar en blanco para no cambiar en edición)</label>
+          <input type="password" id="adminUserPassword">
+        </div>
+        <div class="admin-form-actions">
+          <button type="submit" class="admin-btn-save">GUARDAR</button>
+          <button type="button" class="admin-btn-cancel" onclick="closeUserForm()">CANCELAR</button>
+        </div>
+      </form>
     </div>
   </div>
 </div>

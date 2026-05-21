@@ -15,12 +15,25 @@ export async function loadProducts() {
     // Normalize API products
     const apiNormalized = apiProducts.map((p: any) => {
       const local = (products.find(lp => lp.name === p.name) || {}) as any;
+      let rawCat = (p.category || p.cat || local.cat || 'all').toLowerCase();
+      
+      // Map Spanish categories to their English counterparts to match frontend filters & styles
+      if (rawCat === 'zapatillas' || rawCat === 'footwear') {
+        rawCat = 'sneakers';
+      } else if (rawCat === 'cazadoras') {
+        rawCat = 'jackets';
+      } else if (rawCat === 'sudaderas') {
+        rawCat = 'hoodies';
+      } else if (rawCat === 'camisetas') {
+        rawCat = 'tees';
+      }
+
       return {
         ...local,
         ...p,
         id: p.id || p._id || local.id || Math.floor(Math.random() * 1000000),
         sub: p.description || local.sub || '',
-        cat: (p.category || p.cat || local.cat || 'all').toLowerCase(),
+        cat: rawCat,
         sizes: Array.isArray(p.sizes) ? p.sizes : (p.sizes ? JSON.parse(p.sizes) : (local.sizes || [])),
         images: (Array.isArray(p.images) ? p.images : (p.images ? JSON.parse(p.images) : [])).map((img: string) => {
           const fullPath = img.startsWith('http') ? img : `${BASE_URL}${img}`;
@@ -78,22 +91,28 @@ function buildCardHtml(p: any, i: number, groups: Record<string, any[]>) {
     </div>
     <div class="pinfo">
       <div class="pname" onclick="openPd('${p.id}')">${p.name}</div>
-      <div class="psub">${p.sub.split('.')[0]}</div>
+      <div class="psub">${(p.sub || '').split('.')[0]}</div>
       <div class="pfooter">
         <div class="pprice">${p.old_price ? `<span class="old">${p.old_price}€</span><span class="sale">${p.price}€</span>` : `${p.price}€`}</div>
         <div class="pswaches">
-          ${uniqueVariants.map((v: any) => `
+          ${uniqueVariants.map((v: any) => v.color ? `
             <div class="psw" 
               style="background: ${colorMap[v.color.toUpperCase()] || '#ccc'}" 
               title="${v.color}"
               onclick="event.stopPropagation(); updateCardVariant('${p.id}', '${v.id}')">
             </div>
-          `).join('')}
+          ` : '').join('')}
         </div>
       </div>
     </div>
   </div>
 `}
+
+export async function reloadWebProducts() {
+  cachedProducts.length = 0;
+  await loadProducts();
+  await renderProducts();
+}
 
 export async function renderProducts(f = 'all') {
   if (cachedProducts.length === 0) {

@@ -19,11 +19,17 @@ connectDB();
 // Middleware
 app.use(cors({
   origin: function (origin, callback) {
-    if (!origin || origin === process.env.FRONTEND_URL || origin.endsWith('vercel.app')) {
-      callback(null, true);
-    } else {
-      callback(new Error('No permitido por CORS'));
+    // Allow no-origin requests (e.g. Postman, server-to-server)
+    if (!origin) return callback(null, true);
+    // Allow any localhost port for local development
+    if (origin.startsWith('http://localhost') || origin.startsWith('http://127.0.0.1')) {
+      return callback(null, true);
     }
+    // Allow configured frontend URL and Vercel deployments
+    if (origin === process.env.FRONTEND_URL || origin.endsWith('vercel.app')) {
+      return callback(null, true);
+    }
+    callback(new Error('No permitido por CORS'));
   },
   credentials: true
 }));

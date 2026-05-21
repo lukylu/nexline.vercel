@@ -179,7 +179,7 @@
   </div>
   <div class="cd-foot">
     <div class="cd-total"><span>Total</span><span class="cd-total-amt" id="cdTotal">0,00 €</span></div>
-    <button class="chk-btn" onclick="openCheckout()"><span>Finalizar compra →</span></button>
+    <button class="chk-btn" onclick="processDirectCheckout()"><span>FINALIZAR COMPRA →</span></button>
   </div>
 </div>
 
@@ -528,19 +528,19 @@
   <div class="sec-head reveal"><h2 class="sec-title">CATEGORÍAS</h2><span class="sec-meta">Explorar todo</span></div>
   <div class="cats">
     <a href="#" class="cat reveal" onclick="openAllProductsModal(); setTimeout(() => filterModal(document.querySelector('#allProductsBox .mf-btn:nth-child(2)'),'hoodies'), 50); return false;">
-      <div class="cat-bg" style="background-image:url('https://void-ncnl.onrender.com/uploads/products/categorias/hoodies.jpg')"></div>
+      <div class="cat-bg" style="background-image:url('http://localhost:3000/uploads/products/categorias/hoodies.jpg')"></div>
       <span class="cat-num">01</span><span class="cat-name">HOODIES</span><span class="cat-count">5 piezas</span><span class="cat-arrow">→</span>
     </a>
     <a href="#" class="cat reveal" onclick="openAllProductsModal(); setTimeout(() => filterModal(document.querySelector('#allProductsBox .mf-btn:nth-child(3)'),'tees'), 50); return false;">
-      <div class="cat-bg" style="background-image:url('https://void-ncnl.onrender.com/uploads/products/categorias/tees.jpg')"></div>
+      <div class="cat-bg" style="background-image:url('http://localhost:3000/uploads/products/categorias/tees.jpg')"></div>
       <span class="cat-num">02</span><span class="cat-name">TEES</span><span class="cat-count">5 piezas</span><span class="cat-arrow">→</span>
     </a>
     <a href="#" class="cat reveal" onclick="openAllProductsModal(); setTimeout(() => filterModal(document.querySelector('#allProductsBox .mf-btn:nth-child(4)'),'jackets'), 50); return false;">
-      <div class="cat-bg" style="background-image:url('https://void-ncnl.onrender.com/uploads/products/categorias/cazadoras.jpg')"></div>
+      <div class="cat-bg" style="background-image:url('http://localhost:3000/uploads/products/categorias/cazadoras.jpg')"></div>
       <span class="cat-num">03</span><span class="cat-name">CAZADORAS</span><span class="cat-count">2 piezas</span><span class="cat-arrow">→</span>
     </a>
     <a href="#" class="cat reveal" onclick="openAllProductsModal(); setTimeout(() => filterModal(document.querySelector('#allProductsBox .mf-btn:nth-child(5)'),'sneakers'), 50); return false;">
-      <div class="cat-bg" style="background-image:url('https://void-ncnl.onrender.com/uploads/products/categorias/zapatillas.jpg')"></div>
+      <div class="cat-bg" style="background-image:url('http://localhost:3000/uploads/products/categorias/zapatillas.jpg')"></div>
       <span class="cat-num">04</span><span class="cat-name">ZAPATILLAS</span><span class="cat-count">5 piezas</span><span class="cat-arrow">→</span>
     </a>
   </div>
@@ -625,10 +625,170 @@
   </div>
 </div>
 
+<!-- Admin Login Modal -->
+<div class="admin-login-overlay" id="adminLoginOverlay" onclick="closeAdminLogin()"></div>
+<div class="admin-login-modal" id="adminLoginModal">
+  <div class="admin-login-bar"></div>
+  <div class="admin-login-body">
+    <button class="admin-login-close" onclick="closeAdminLogin()">✕</button>
+    <p class="admin-login-eyebrow">Administración</p>
+    <h2 class="admin-login-title">ACCESO <span>ADMIN</span></h2>
+    <p class="admin-login-sub">Introduce la contraseña de administrador para gestionar productos y pedidos.</p>
+    <div class="admin-login-form">
+      <div class="admin-login-field">
+        <label class="admin-login-label" for="adminPassword">Contraseña</label>
+        <input class="admin-login-input" type="password" id="adminPassword" placeholder="••••••••" onkeypress="if(event.key==='Enter')submitAdminLogin()">
+        <span class="admin-login-error" id="adminPasswordErr">Contraseña incorrecta</span>
+      </div>
+      <button class="admin-login-btn" onclick="submitAdminLogin()"><span>ACCEDER →</span></button>
+    </div>
+  </div>
+</div>
 
+<!-- Admin Panel -->
+<div class="admin-panel-overlay" id="adminPanelOverlay" onclick="closeAdminPanel()"></div>
+<div class="admin-panel" id="adminPanel">
+  <div class="admin-panel-header">
+    <h3 class="admin-panel-title">PANEL <span>ADMIN</span></h3>
+    <button class="admin-panel-close" onclick="closeAdminPanel()">✕</button>
+  </div>
+  <div class="admin-panel-body">
+    <div class="admin-tabs">
+      <button class="admin-tab active" id="tab-dashboard" onclick="switchAdminTab('dashboard')">Dashboard</button>
+      <button class="admin-tab" id="tab-products" onclick="switchAdminTab('products')">Productos</button>
+      <button class="admin-tab" id="tab-orders" onclick="switchAdminTab('orders')">Pedidos</button>
+      <button class="admin-tab" id="tab-users" onclick="switchAdminTab('users')">Usuarios</button>
+    </div>
 
+    <!-- Dashboard Content -->
+    <div class="admin-content active" id="content-dashboard">
+      <div class="admin-stats-grid">
+        <div class="admin-stat-card">
+          <div class="admin-stat-num" id="stat-revenue">0€</div>
+          <div class="admin-stat-label">Ingresos Totales</div>
+        </div>
+        <div class="admin-stat-card lime">
+          <div class="admin-stat-num" id="stat-orders">0</div>
+          <div class="admin-stat-label">Pedidos</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="admin-stat-num" id="stat-products">0</div>
+          <div class="admin-stat-label">Productos</div>
+        </div>
+        <div class="admin-stat-card lime">
+          <div class="admin-stat-num" id="stat-pending">0</div>
+          <div class="admin-stat-label">Pendientes</div>
+        </div>
+      </div>
+    </div>
 
+    <!-- Products Content -->
+    <div class="admin-content" id="content-products">
+      <button class="admin-btn-add" onclick="showAddProductForm()">+ NUEVO PRODUCTO</button>
+      <div class="admin-product-list" id="adminProductsList"></div>
+    </div>
+
+    <!-- Product Form -->
+    <div class="admin-content" id="content-product-form">
+      <h3 class="admin-panel-title" id="productFormTitle" style="margin-bottom:1.5rem;font-size:1.5rem;">NUEVO PRODUCTO</h3>
+      <form class="admin-form" onsubmit="saveProduct(event)">
+        <input type="hidden" id="productId">
+        <div class="admin-form-group">
+          <label>Nombre</label>
+          <input type="text" id="productName" required>
+        </div>
+        <div class="admin-form-group">
+          <label>Precio (€)</label>
+          <input type="number" step="0.01" id="productPrice" required>
+        </div>
+        <div class="admin-form-group admin-form-full">
+          <label>Descripción</label>
+          <textarea id="productDescription"></textarea>
+        </div>
+        <div class="admin-form-group">
+          <label>Categoría</label>
+          <select id="productCategory">
+            <option value="hoodies">Hoodies</option>
+            <option value="tees">Tees</option>
+            <option value="sneakers">Zapatillas</option>
+            <option value="jackets">Cazadoras</option>
+          </select>
+        </div>
+        <div class="admin-form-group">
+          <label>Sección destacada</label>
+          <select id="productSection">
+            <option value="all">Catálogo General (Todos)</option>
+            <option value="new">New Arrivals</option>
+            <option value="best">Best Sellers</option>
+            <option value="both">New Arrivals & Best Sellers</option>
+          </select>
+        </div>
+        <div class="admin-form-group">
+          <label>Stock</label>
+          <input type="number" id="productStock" value="0">
+        </div>
+        <div class="admin-form-group admin-form-full">
+          <label>Imágenes actuales (URLs separadas por coma)</label>
+          <input type="text" id="productImages">
+        </div>
+        <div class="admin-form-group admin-form-full">
+          <label>Subir nuevas imágenes</label>
+          <input type="file" id="productImagesFile" accept="image/*" multiple>
+        </div>
+        <div class="admin-form-actions">
+          <button type="submit" class="admin-btn-save">GUARDAR</button>
+          <button type="button" class="admin-btn-cancel" onclick="closeProductForm()">CANCELAR</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Orders Content -->
+    <div class="admin-content" id="content-orders">
+      <div id="adminOrdersList"></div>
+    </div>
+
+    <!-- Users Content -->
+    <div class="admin-content" id="content-users">
+      <button class="admin-btn-add" onclick="showAddUserForm()">+ NUEVO USUARIO</button>
+      <div id="adminUsersList"></div>
+    </div>
+
+    <!-- User Form -->
+    <div class="admin-content" id="content-user-form">
+      <h3 class="admin-panel-title" id="userFormTitle" style="margin-bottom:1.5rem;font-size:1.5rem;">NUEVO USUARIO</h3>
+      <form class="admin-form" onsubmit="saveUser(event)">
+        <input type="hidden" id="adminUserId">
+        <div class="admin-form-group">
+          <label>Nombre</label>
+          <input type="text" id="adminUserName" required>
+        </div>
+        <div class="admin-form-group">
+          <label>Email</label>
+          <input type="email" id="adminUserEmail" required>
+        </div>
+        <div class="admin-form-group">
+          <label>Rol</label>
+          <select id="adminUserRole">
+            <option value="user">Usuario</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </div>
+        <div class="admin-form-group">
+          <label>Contraseña (dejar en blanco para no cambiar en edición)</label>
+          <input type="password" id="adminUserPassword">
+        </div>
+        <div class="admin-form-actions">
+          <button type="submit" class="admin-btn-save">GUARDAR</button>
+          <button type="button" class="admin-btn-cancel" onclick="closeUserForm()">CANCELAR</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="admin-panel.js" defer></script>
 </body>
+
 </html>
 
 

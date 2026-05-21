@@ -1,37 +1,19 @@
 const express = require('express');
 const router = express.Router();
-const Product = require('../models/Product');
-const Order = require('../models/Order');
-const User = require('../models/User');
+const adminController = require('../controllers/admin.controller');
+const { authMiddleware, adminMiddleware } = require('../middlewares/auth.middleware');
 
-router.get('/dashboard', async (req, res) => {
-  try {
-    const productCount = await Product.countDocuments();
-    const orderCount = await Order.countDocuments();
-    const userCount = await User.countDocuments();
-    const totalRevenue = await Order.aggregate([
-      { $match: { status: 'paid' } },
-      { $group: { _id: null, total: { $sum: "$total" } } }
-    ]);
+// Todas las rutas de admin requieren estar logueado y ser admin
+router.use(authMiddleware);
+router.use(adminMiddleware);
 
-    res.json({
-      products: productCount,
-      orders: orderCount,
-      users: userCount,
-      revenue: totalRevenue[0]?.total || 0
-    });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
+router.get('/dashboard', adminController.getDashboardStats);
+router.get('/users', adminController.getUsers);
+router.post('/users', adminController.createUser);
+router.put('/users/:id', adminController.updateUser);
+router.delete('/users/:id', adminController.deleteUser);
 
-router.get('/users', async (req, res) => {
-  try {
-    const users = await User.find().sort({ createdAt: -1 });
-    res.json({ users });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
+router.get('/orders', adminController.getOrders);
+router.put('/orders/:id/status', adminController.updateOrderStatus);
 
 module.exports = router;
