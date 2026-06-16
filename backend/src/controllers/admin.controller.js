@@ -14,13 +14,32 @@ const getDashboardStats = async (req, res) => {
     ]);
     const pendingOrders = await Order.countDocuments({ status: 'pending' });
 
+    // Pedidos recientes (últimos 5)
+    const recentOrders = await Order.find()
+      .sort({ createdAt: -1 })
+      .limit(5)
+      .populate('items.product', 'name price');
+
+    // Productos con stock bajo (menos de 5 unidades)
+    const lowStockProducts = await Product.find({ stock: { $lt: 5 } })
+      .sort({ stock: 1 })
+      .limit(5);
+
+    // Distribución de productos por categoría
+    const productsByCategory = await Product.aggregate([
+      { $group: { _id: "$category", count: { $sum: 1 } } }
+    ]);
+
     res.json({
       stats: {
         totalProducts: productCount,
         totalOrders: orderCount,
         totalUsers: userCount,
         totalRevenue: totalRevenue[0]?.total || 0,
-        pendingOrders: pendingOrders
+        pendingOrders: pendingOrders,
+        recentOrders,
+        lowStockProducts,
+        productsByCategory
       }
     });
   } catch (error) {

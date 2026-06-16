@@ -5,7 +5,7 @@ const User = require('../models/User');
 const loginAdmin = async (req, res) => {
   const { password } = req.body;
   
-  if (password === process.env.ADMIN_PASSWORD) {
+  if (password === (process.env.ADMIN_PASSWORD || '').trim()) {
     const token = jwt.sign({ role: 'admin' }, process.env.JWT_SECRET, { expiresIn: '1d' });
     return res.json({ token });
   }
@@ -40,10 +40,22 @@ const login = async (req, res) => {
 };
 
 const me = async (req, res) => {
-  // En un entorno real se extraería el JWT del header Authorization
-  // y se devolverían los datos del usuario. 
-  // Por ahora devolvemos 401 para limpiar la sesión si no hay token válido
-  res.status(401).json({ error: 'No autenticado' });
+  const authHeader = req.headers.authorization;
+  if (!authHeader) {
+    return res.status(401).json({ error: 'No autenticado' });
+  }
+  
+  const token = authHeader.split(' ')[1];
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const user = await User.findById(decoded.id).select('-password_hash');
+    if (!user) {
+      return res.status(401).json({ error: 'No autenticado' });
+    }
+    res.json({ user: { name: user.name, email: user.email, role: user.role } });
+  } catch (error) {
+    res.status(401).json({ error: 'No autenticado' });
+  }
 };
 
 module.exports = { loginAdmin, register, login, me };

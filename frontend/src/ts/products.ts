@@ -11,12 +11,12 @@ export async function loadProducts() {
     const res = await fetch(`${API_URL}/products`);
     const data = await res.json();
     const apiProducts = Array.isArray(data) ? data : (data.products || []);
-    
+
     // Normalize API products
     const apiNormalized = apiProducts.map((p: any) => {
       const local = (products.find(lp => lp.name === p.name) || {}) as any;
       let rawCat = (p.category || p.cat || local.cat || 'all').toLowerCase();
-      
+
       // Map Spanish categories to their English counterparts to match frontend filters & styles
       if (rawCat === 'zapatillas' || rawCat === 'footwear') {
         rawCat = 'sneakers';
@@ -35,10 +35,13 @@ export async function loadProducts() {
         sub: p.description || local.sub || '',
         cat: rawCat,
         sizes: Array.isArray(p.sizes) ? p.sizes : (p.sizes ? JSON.parse(p.sizes) : (local.sizes || [])),
-        images: (Array.isArray(p.images) ? p.images : (p.images ? JSON.parse(p.images) : [])).map((img: string) => {
-          const fullPath = img.startsWith('http') ? img : `${BASE_URL}${img}`;
-          return encodeURI(fullPath);
-        }),
+        images: (Array.isArray(p.images) ? p.images : (p.images ? JSON.parse(p.images) : []))
+          .filter((img: string) => !img.includes('/productos/'))
+          .map((img: string) => {
+            const backendBase = API_URL.replace('/api', '');
+            const fullPath = img.startsWith('http') ? img : `${backendBase}${img.startsWith('/') ? '' : '/'}${img}`;
+            return encodeURI(fullPath);
+          }),
         img: p.image_url || local.img || ''
       };
     });
@@ -79,7 +82,7 @@ function buildCardHtml(p: any, i: number, groups: Record<string, any[]>) {
     seenColors.add(c);
     return true;
   });
-  
+
   return `
   <div class="pc" data-id="${p.id}" style="transition-delay:${i * 0.05}s">
     <div class="pimg-wrap" onclick="openPd('${p.id}')">
@@ -118,7 +121,7 @@ export async function renderProducts(f = 'all') {
   if (cachedProducts.length === 0) {
     await loadProducts();
   }
-  
+
   const groups: Record<string, any[]> = {};
   cachedProducts.forEach(p => {
     if (!groups[p.name]) groups[p.name] = [];
@@ -174,7 +177,7 @@ export async function renderProducts(f = 'all') {
       }
     });
   };
-  
+
   (window as any).scrollCar = (dir: number) => {
     const car = document.getElementById('pgrid-carousel');
     if (car) {
@@ -212,9 +215,9 @@ export async function filterModal(btn: HTMLElement, cat: string) {
   const sortSelect = document.getElementById('modalSort') as HTMLSelectElement;
   const searchTerm = searchInput?.value.toLowerCase() || '';
   const sortBy = sortSelect?.value || 'newest';
-  
+
   if (cachedProducts.length === 0) await loadProducts();
-  
+
   const groups: Record<string, any[]> = {};
   cachedProducts.forEach(p => {
     if (!groups[p.name]) groups[p.name] = [];
@@ -233,13 +236,13 @@ export async function filterModal(btn: HTMLElement, cat: string) {
     filtered = filtered.filter(p => p.cat === currentModalCat);
   }
   if (searchTerm) {
-    filtered = filtered.filter(p => 
-      p.name.toLowerCase().includes(searchTerm) || 
+    filtered = filtered.filter(p =>
+      p.name.toLowerCase().includes(searchTerm) ||
       p.sub.toLowerCase().includes(searchTerm) ||
       p.cat.toLowerCase().includes(searchTerm)
     );
   }
-  
+
   if (sortBy === 'price-low') filtered.sort((a, b) => a.price - b.price);
   else if (sortBy === 'price-high') filtered.sort((a, b) => b.price - a.price);
 
@@ -252,7 +255,7 @@ export async function filterModal(btn: HTMLElement, cat: string) {
       });
     });
   }
-  
+
   const modalCount = document.getElementById('modalCount');
   if (modalCount) modalCount.textContent = `${filtered.length} PRODUCTOS ENCONTRADOS`;
 };

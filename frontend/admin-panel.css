@@ -813,3 +813,109 @@
     max-height: 96vh;
   }
 }
+
+/* Dashboard details section */
+.admin-dashboard-details {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.admin-dashboard-box {
+  background: var(--black);
+  border: 1px solid var(--gray2);
+  border-radius: 4px;
+  padding: 1.5rem;
+}
+
+.admin-dashboard-box-title {
+  font-family: var(--fm);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 1.2rem;
+  border-bottom: 1px dashed var(--gray2);
+  padding-bottom: 0.6rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Category Progress Bars */
+.cat-progress-item {
+  margin-bottom: 1rem;
+}
+
+.cat-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--fm);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 0.35rem;
+  color: var(--white);
+}
+
+.cat-progress-bar-bg {
+  height: 6px;
+  background: var(--gray2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.cat-progress-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+  width: 0%;
+  transition: width 1s ease-out;
+}
+
+.cat-progress-bar-fill.lime {
+  background: var(--lime);
+}
+
+/* Low Stock Alerts */
+.low-stock-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.low-stock-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: rgba(255, 61, 0, 0.05);
+  border: 1px solid rgba(255, 61, 0, 0.15);
+  border-radius: 4px;
+}
+
+.low-stock-name {
+  font-family: var(--fm);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--white);
+}
+
+.low-stock-qty {
+  font-family: var(--fm);
+  font-size: 9px;
+  font-weight: bold;
+  color: var(--accent);
+  background: rgba(255, 61, 0, 0.1);
+  padding: 2px 6px;
+  border-radius: 2px;
+}
+
+@media (max-width: 900px) {
+  .admin-dashboard-details {
+    grid-template-columns: 1fr;
+  }
+}
+

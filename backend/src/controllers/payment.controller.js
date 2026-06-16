@@ -1,4 +1,4 @@
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY ? process.env.STRIPE_SECRET_KEY.trim() : '');
 const Product = require('../models/Product');
 const Order = require('../models/Order');
 
@@ -130,6 +130,7 @@ const createCheckoutSession = async (req, res) => {
 
     // Crear sesión de Stripe Checkout
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3001';
+    
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
       line_items: lineItems,

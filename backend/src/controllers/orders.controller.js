@@ -69,7 +69,7 @@ const confirmOrder = async (req, res) => {
       // Obtener dirección de envío de Stripe
       if (order.payment_intent_id) {
         try {
-          const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+          const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY ? process.env.STRIPE_SECRET_KEY.trim() : '');
           const session = await stripe.checkout.sessions.retrieve(order.payment_intent_id);
           if (session && session.customer_details) {
             order.shipping_address = {

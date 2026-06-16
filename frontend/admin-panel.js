@@ -120,6 +120,78 @@ function loadDashboard() {
     document.getElementById('stat-orders').textContent = s.totalOrders;
     document.getElementById('stat-products').textContent = s.totalProducts;
     document.getElementById('stat-pending').textContent = s.pendingOrders;
+
+    // Renderizar tabla de pedidos recientes
+    const recentOrdersContainer = document.getElementById('dash-recent-orders');
+    if (recentOrdersContainer) {
+      if (!s.recentOrders || s.recentOrders.length === 0) {
+        recentOrdersContainer.innerHTML = '<p style="color: var(--muted); text-align: center; padding: 2.5rem; font-size: 10px; font-family: var(--fm); letter-spacing: 0.1em;">NO HAY PEDIDOS RECIENTES</p>';
+      } else {
+        recentOrdersContainer.innerHTML = `
+          <table class="admin-orders-table" style="font-size: 8px;">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Fecha</th>
+                <th>Total</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${s.recentOrders.map(o => `
+                <tr>
+                  <td>#${(o._id || '').slice(-6).toUpperCase()}</td>
+                  <td>${new Date(o.createdAt || new Date()).toLocaleDateString('es-ES')}</td>
+                  <td>${o.total.toFixed(2)}€</td>
+                  <td><span class="admin-status-badge admin-status-${o.status}">${o.status}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+    }
+
+    // Renderizar alertas de stock bajo
+    const lowStockContainer = document.getElementById('dash-low-stock');
+    if (lowStockContainer) {
+      if (!s.lowStockProducts || s.lowStockProducts.length === 0) {
+        lowStockContainer.innerHTML = '<p style="color: var(--muted); text-align: center; padding: 1.5rem; font-size: 10px; font-family: var(--fm); letter-spacing: 0.1em;">✓ TODO EL STOCK AL DÍA</p>';
+      } else {
+        lowStockContainer.innerHTML = s.lowStockProducts.map(p => `
+          <div class="low-stock-item">
+            <span class="low-stock-name">${p.name.toUpperCase()}</span>
+            <span class="low-stock-qty">${p.stock} UDS.</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Renderizar distribución por categoría
+    const categoryDistributionContainer = document.getElementById('dash-categories-distribution');
+    if (categoryDistributionContainer) {
+      if (!s.productsByCategory || s.productsByCategory.length === 0) {
+        categoryDistributionContainer.innerHTML = '<p style="color: var(--muted); text-align: center; padding: 1.5rem; font-size: 10px; font-family: var(--fm); letter-spacing: 0.1em;">SIN DATOS DE CATEGORÍAS</p>';
+      } else {
+        const totalProds = s.totalProducts || 1;
+        categoryDistributionContainer.innerHTML = s.productsByCategory.map((c, index) => {
+          const percent = Math.round((c.count / totalProds) * 100);
+          const isLime = index % 2 === 1;
+          const catName = c._id ? c._id.replace('_', ' ').toUpperCase() : 'GENERAL';
+          return `
+            <div class="cat-progress-item">
+              <div class="cat-progress-meta">
+                <span>${catName}</span>
+                <span>${c.count} Uds. (${percent}%)</span>
+              </div>
+              <div class="cat-progress-bar-bg">
+                <div class="cat-progress-bar-fill ${isLime ? 'lime' : ''}" style="width: ${percent}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
   })
   .catch(err => console.error('Error loading dashboard:', err));
 }

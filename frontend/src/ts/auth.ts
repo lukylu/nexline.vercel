@@ -113,6 +113,9 @@ export function submitLogin() {
       const errEl = document.getElementById('loginPassErr');
       if (errEl) errEl.textContent = data.error;
     } else {
+      if (data.token) {
+        localStorage.setItem('voidToken', data.token);
+      }
       loginSuccess(data.user);
     }
   })
@@ -156,6 +159,9 @@ export function submitRegister() {
       const errEl = document.getElementById('regEmailErr');
       if (errEl) errEl.textContent = data.error;
     } else {
+      if (data.token) {
+        localStorage.setItem('voidToken', data.token);
+      }
       loginSuccess(data.user);
     }
   })
@@ -189,6 +195,7 @@ export function logoutUser() {
     .finally(() => {
       state.setCurrentUser(null);
       localStorage.removeItem('voidUser');
+      localStorage.removeItem('voidToken');
       updateAuthUI();
       state.setCart([]);
       cart.updateCart();
@@ -208,7 +215,17 @@ export function logoutUser() {
 }
 
 export function checkAuth() {
-  fetch(`${API_URL}/auth/me`)
+  const token = localStorage.getItem('voidToken');
+  if (!token) {
+    state.setCurrentUser(null);
+    localStorage.removeItem('voidUser');
+    updateAuthUI();
+    renderProducts();
+    return;
+  }
+  fetch(`${API_URL}/auth/me`, {
+    headers: { 'Authorization': `Bearer ${token}` }
+  })
     .then(res => res.json())
     .then(data => {
       if (data.user) {
@@ -217,6 +234,7 @@ export function checkAuth() {
         // Server says not authenticated — clear stale localStorage session
         state.setCurrentUser(null);
         localStorage.removeItem('voidUser');
+        localStorage.removeItem('voidToken');
       }
       updateAuthUI();
       renderProducts();
@@ -225,6 +243,7 @@ export function checkAuth() {
       // Network error or server down — clear session to be safe
       state.setCurrentUser(null);
       localStorage.removeItem('voidUser');
+      localStorage.removeItem('voidToken');
       updateAuthUI();
       renderProducts();
     });
