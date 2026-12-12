@@ -2,7 +2,7 @@ import { products, productImgs } from './data';
 import { doWish, syncAllWishUI, renderWishlistModal } from './wishes';
 import { colorMap } from './utils';
 import * as state from './state';
-import { API_URL, BASE_URL } from './config';
+import { API_URL } from './config';
 
 export let cachedProducts: any[] = [];
 
